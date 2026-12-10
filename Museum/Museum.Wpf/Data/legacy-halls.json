@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "79922ac4-9738-45ff-9d76-f4ac251af3e8",
+    "Name": "Головна галерея",
+    "LightLux": 120,
+    "Humidity": 50,
+    "MaxWeightKg": 600,
+    "HasGlassCase": true
+  },
+  {
+    "Id": "b337dc90-9f89-45b6-8def-16fdfe44ac2c",
+    "Name": "Кабінет графіки",
+    "LightLux": 45,
+    "Humidity": 48,
+    "MaxWeightKg": 80,
+    "HasGlassCase": true
+  },
+  {
+    "Id": "0afd33cf-25ec-4ab3-932c-957ff4b6ca14",
+    "Name": "Зала скульптур",
+    "LightLux": 180,
+    "Humidity": 52,
+    "MaxWeightKg": 8000,
+    "HasGlassCase": false
+  }
+]

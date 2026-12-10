@@ -1,0 +1,18 @@
+{
+  "Paintings": [
+    { "Light": 120, "Humidity": 40, "Expected": true },
+    { "Light": 120, "Humidity": 60, "Expected": true },
+    { "Light": 121, "Humidity": 50, "Expected": false },
+    { "Light": 120, "Humidity": 39, "Expected": false },
+    { "Light": 120, "Humidity": 61, "Expected": false }
+  ],
+  "Sculptures": [
+    { "Weight": 600, "Expected": true },
+    { "Weight": 600.01, "Expected": false }
+  ],
+  "Artifacts": [
+    { "Humidity": 55, "GlassCase": true, "Expected": true },
+    { "Humidity": 56, "GlassCase": true, "Expected": false },
+    { "Humidity": 50, "GlassCase": false, "Expected": false }
+  ]
+}

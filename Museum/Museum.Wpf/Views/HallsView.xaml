@@ -1,0 +1,264 @@
+<UserControl x:Class="Museum.Views.HallsView" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource Ink}" FontWeight="Normal">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenEditingHall" />
+        <Style x:Key="HallChoice" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="12,13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Surface" Background="#FAF6F0" BorderBrush="{StaticResource Rule}"
+                                BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <Path Grid.Column="1" Data="M 0,0 L 4,4 0,8" Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="1.3" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#A67C73" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource BrandLight}" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#C8A7B4" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Brand}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HallMetric" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Background" Value="#FAF6F0" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="HallMetricValue" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brand}" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="258" />
+            <ColumnDefinition Width="15" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}" Padding="15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Виставкові зали" Style="{StaticResource Heading}" FontSize="21" />
+                        <Border Grid.Column="1" Background="{StaticResource BrandLight}" Padding="8,3" CornerRadius="6">
+                            <TextBlock Text="{Binding HallCount}" Foreground="{StaticResource Brand}" FontWeight="SemiBold" />
+                        </Border>
+                    </Grid>
+                    <Button Content="+ Нова зала" Command="{Binding NewHallCommand}" Style="{StaticResource PrimaryButton}" />
+                </StackPanel>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Halls}" SelectedItem="{Binding BrowsedHall, Mode=TwoWay}"
+                         DisplayMemberPath="Name" ItemContainerStyle="{StaticResource HallChoice}"
+                         BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="Список залів">
+                    <ListBox.Style>
+                        <Style TargetType="ListBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEditingHall}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.Style>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEditingHall}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding BrowsedHall}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Margin="18,15,18,15">
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding BrowsedHall.Name, TargetNullValue=Зала}" Style="{StaticResource Heading}"
+                                   FontSize="27" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="Редагувати" Command="{Binding EditHallCommand}" />
+                            <Button Content="Видалити залу" Command="{Binding DeleteHallCommand}"
+                                    Foreground="{StaticResource ErrorBrush}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Rows="1" Columns="4">
+                        <Border Style="{StaticResource HallMetric}" Margin="0,0,6,0">
+                            <StackPanel>
+                                <TextBlock Text="Освітлення" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding BrowsedHall.LightLux, StringFormat='{}{0:N0} лк'}" Style="{StaticResource HallMetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource HallMetric}" Margin="2,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="Вологість" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding BrowsedHall.Humidity, StringFormat='{}{0}%'}" Style="{StaticResource HallMetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource HallMetric}" Margin="4,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="Ліміт ваги" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding BrowsedHall.MaxWeightKg, StringFormat='{}{0:G} кг'}" Style="{StaticResource HallMetricValue}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource HallMetric}" Margin="6,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Захисна вітрина" Style="{StaticResource Caption}" />
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HallMetricValue}">
+                                            <Setter Property="Text" Value="Немає" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding BrowsedHall.HasGlassCase}" Value="True">
+                                                    <Setter Property="Text" Value="Є" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+                <Border Grid.Row="1" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="18,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="На показі в цій залі" Style="{StaticResource Heading}" FontSize="21" />
+                        <TextBlock Grid.Column="1" Text="{Binding HallExhibits.Count, StringFormat='Експонатів · {0}'}"
+                                   Style="{StaticResource Caption}" />
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="2">
+                    <DataGrid ItemsSource="{Binding HallExhibits}" AutomationProperties.Name="Експонати в залі">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HallExhibits.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="54" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*" MinWidth="150" ElementStyle="{StaticResource TableTitle}" />
+                            <DataGridTextColumn Header="Тип" Binding="{Binding TypeLabel}" Width="115" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="75" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Стан" Binding="{Binding Condition}" Width="76" ElementStyle="{StaticResource TableText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="У цій залі поки немає експонатів." HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HallExhibits.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+        </Border>
+        <TextBlock Grid.Column="2" Text="Додайте першу виставкову залу." HorizontalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding BrowsedHall}" Value="{x:Null}" />
+                                <Condition Binding="{Binding IsEditingHall}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <Border Grid.Column="2" Style="{StaticResource Card}"
+                Visibility="{Binding IsEditingHall, Converter={StaticResource VisibleWhenEditingHall}}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="18,15,18,18" MaxWidth="600" HorizontalAlignment="Stretch">
+                    <TextBlock Text="{Binding HallFormTitle}" Style="{StaticResource Heading}" FontSize="27" Margin="0,0,0,17" />
+                    <TextBlock Text="Назва зали" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding HallForm.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                             AutomationProperties.Name="Назва зали" Margin="0,0,0,12" />
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="Освітлення, лк" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding HallForm.LightLux, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Освітлення, лк" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock Text="Вологість, %" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding HallForm.Humidity, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Вологість, %" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="Ліміт ваги, кг" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding HallForm.MaxWeightKg, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Ліміт ваги, кг" Margin="0,0,0,12" />
+                    <CheckBox Content="Є захисна вітрина" IsChecked="{Binding HallForm.HasGlassCase}" Margin="0,0,0,18" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{Binding HallSaveLabel}" Command="{Binding SaveHallCommand}" Style="{StaticResource PrimaryButton}" />
+                        <Button Content="Скасувати" Command="{Binding CancelHallCommand}" Margin="8,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

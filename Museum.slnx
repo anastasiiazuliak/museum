@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="Museum/Museum.csproj" />
+  <Project Path="Museum/Museum.Wpf/Museum.Wpf.csproj" />
+  <Project Path="Museum/Museum.Core/Museum.Core.csproj" />
+  <Project Path="Museum/Museum.Tests/Museum.Tests.csproj" />
 </Solution>

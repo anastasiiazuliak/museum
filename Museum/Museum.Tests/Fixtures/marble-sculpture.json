@@ -1,0 +1,11 @@
+{
+  "$type": "sculpture",
+  "Id": 8,
+  "Name": "Робота",
+  "Author": "Автор",
+  "Style": "Бароко",
+  "Year": 1750,
+  "Material": "Мармур",
+  "Height": 1,
+  "Weight": 250.5
+}

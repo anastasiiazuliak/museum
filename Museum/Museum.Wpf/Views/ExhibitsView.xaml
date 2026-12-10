@@ -1,0 +1,274 @@
+<UserControl x:Class="Museum.Views.ExhibitsView" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:Museum.Data.Models;assembly=Museum.Core"
+             Foreground="{StaticResource Ink}" FontWeight="Normal">
+    <UserControl.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding ClearCommand}" />
+    </UserControl.InputBindings>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="15" />
+            <ColumnDefinition Width="352" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Margin="16,14,16,12">
+                    <Grid Margin="0,0,0,11">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Колекція" Style="{StaticResource Heading}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding OnDisplayCount, StringFormat='На показі · {0}'}" Style="{StaticResource Caption}" Margin="0,0,14,0" />
+                            <TextBlock Text="{Binding VisibleCount}" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="128" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Пошук" Target="{Binding ElementName=SearchBox}" VerticalAlignment="Center" Padding="0,0,10,0" />
+                        <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Пошук за назвою або номером" ToolTip="Введіть назву або номер експоната" />
+                        <ComboBox Grid.Column="2" Margin="9,0,0,0" ItemsSource="{Binding FilterOptions}"
+                                  DisplayMemberPath="Label" SelectedItem="{Binding SelectedFilter}"
+                                  AutomationProperties.Name="Фільтр за типом" />
+                    </Grid>
+                </StackPanel>
+                <Grid Grid.Row="1">
+                    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedExhibit, Mode=TwoWay}"
+                              AutomationProperties.Name="Список експонатів">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="46" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="2*" MinWidth="124" ElementStyle="{StaticResource TableTitle}" />
+                            <DataGridTextColumn Header="Тип" Binding="{Binding TypeLabel}" Width="93" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="58" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Стан" Binding="{Binding Condition}" Width="61" ElementStyle="{StaticResource TableText}" />
+                            <DataGridTextColumn Header="Локація" Binding="{Binding Location}" Width="*" MinWidth="110" ElementStyle="{StaticResource TableText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Експонатів за цим запитом немає." HorizontalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <Border Grid.Row="2" Background="#FAF6F0" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,12,12" Padding="16,11">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Розміщення в залі" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="{Binding SelectedInsurance}" Style="{StaticResource Caption}" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding Halls}" SelectedItem="{Binding SelectedHall}"
+                                      DisplayMemberPath="Name" AutomationProperties.Name="Виставкова зала" />
+                            <Button Grid.Column="1" Content="Розмістити" Command="{Binding PlaceCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock Text="{Binding HallConditions}" Style="{StaticResource Caption}" Margin="0,5,0,8" TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Label Content="Причина" Target="{Binding ElementName=RemovalReasonBox}" VerticalAlignment="Center" Padding="0,0,9,0" />
+                            <TextBox x:Name="RemovalReasonBox" Grid.Column="1" Text="{Binding RemovalReason, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"
+                                     AutomationProperties.Name="Причина зняття з показу" />
+                            <Button Grid.Column="2" Content="Зняти з показу" Command="{Binding RemoveFromDisplayCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Margin="15,13,15,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding FormTitle}" Style="{StaticResource Heading}" FontSize="22" />
+                    <Button Grid.Column="1" Content="Очистити" Command="{Binding ClearCommand}" ToolTip="Очистити форму (Ctrl+N)" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="15,2,15,6">
+                    <StackPanel>
+                        <TextBlock Text="Тип" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding Kinds}" DisplayMemberPath="Label" SelectedValuePath="Kind"
+                                  SelectedValue="{Binding SelectedKind}" AutomationProperties.Name="Тип експоната" Margin="0,0,0,8" />
+                        <TextBlock Text="Назва" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Form.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                                 AutomationProperties.Name="Назва експоната" Margin="0,0,0,8" />
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="Рік створення" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Form.Year, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Рік створення"
+                                         ToolTip="Для років до нашої ери введіть від’ємне число" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="Стан (1–10)" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Form.Condition, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Стан від 1 до 10" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedKind}" Value="{x:Static models:ExhibitKind.Artifact}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <StackPanel Margin="0,0,5,0">
+                                    <TextBlock Text="Автор" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Author, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Автор" />
+                                </StackPanel>
+                                <StackPanel Margin="5,0,0,0">
+                                    <TextBlock Text="Стиль" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Style, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Стиль" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedKind}" Value="{x:Static models:ExhibitKind.Painting}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="Техніка" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Form.Technique, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Техніка" Margin="0,0,0,8" />
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <StackPanel Margin="0,0,5,0">
+                                    <TextBlock Text="Ширина, см" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Width, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Ширина, см" />
+                                </StackPanel>
+                                <StackPanel Margin="5,0,0,0">
+                                    <TextBlock Text="Висота, см" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Height, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Висота, см" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="Граничне освітлення, лк" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Form.MaxLightLux, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Граничне освітлення, лк" />
+                        </StackPanel>
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedKind}" Value="{x:Static models:ExhibitKind.Painting}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="Матеріал" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Form.Material, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Матеріал" Margin="0,0,0,8" />
+                        </StackPanel>
+
+                        <UniformGrid Columns="2">
+                            <UniformGrid.Style>
+                                <Style TargetType="UniformGrid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedKind}" Value="{x:Static models:ExhibitKind.Sculpture}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </UniformGrid.Style>
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="Висота, м" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Form.Height, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Висота, м" />
+                            </StackPanel>
+                            <StackPanel Margin="5,0,0,0">
+                                <TextBlock Text="Вага, кг" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Form.Weight, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Вага, кг" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedKind}" Value="{x:Static models:ExhibitKind.Artifact}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <StackPanel Margin="0,0,5,0">
+                                    <TextBlock Text="Епоха" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Era, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Епоха" />
+                                </StackPanel>
+                                <StackPanel Margin="5,0,0,0">
+                                    <TextBlock Text="Культура" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Form.Civilization, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Культура" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="Місце знахідки" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Form.DiscoveryLocation, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Місце знахідки" Margin="0,0,0,8" />
+                            <TextBlock Text="Дата знахідки (РРРР-ММ-ДД)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Form.ExcavationDate, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Дата знахідки" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+                <Border Grid.Row="2" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="15,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                        <Button Grid.Column="1" Content="Видалити" Command="{Binding DeleteCommand}" Margin="8,0,0,0"
+                                Foreground="{StaticResource ErrorBrush}" ToolTipService.ShowOnDisabled="True"
+                                ToolTip="Щоб видалити експонат, виберіть його в таблиці." />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

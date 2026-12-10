@@ -1,0 +1,91 @@
+[
+  {
+    "$type": "painting",
+    "Id": 1,
+    "Name": "Зоряна ніч",
+    "Author": "Вінсент ван Гог",
+    "Style": "Постімпресіонізм",
+    "Year": 1889,
+    "Technique": "Олія на полотні",
+    "Width": 92.1,
+    "Height": 73.7,
+    "Condition": 8,
+    "IsOnDisplay": true,
+    "CurrentHall": "Головна галерея"
+  },
+  {
+    "$type": "sculpture",
+    "Id": 2,
+    "Name": "Мислитель",
+    "Author": "Огюст Роден",
+    "Style": "Реалізм",
+    "Year": 1904,
+    "Material": "Бронза",
+    "Height": 1.8,
+    "Weight": 500,
+    "Condition": 9,
+    "IsOnDisplay": true,
+    "CurrentHall": "Головна галерея"
+  },
+  {
+    "$type": "painting",
+    "Id": 3,
+    "Name": "Дівчина з перловою сережкою",
+    "Author": "Ян Вермер",
+    "Style": "Бароко",
+    "Year": 1665,
+    "Technique": "Олія на полотні",
+    "Width": 39,
+    "Height": 44.5,
+    "Condition": 9
+  },
+  {
+    "$type": "painting",
+    "Id": 4,
+    "Name": "Вид на Арко",
+    "Author": "Альбрехт Дюрер",
+    "Style": "Відродження",
+    "Year": 1495,
+    "Technique": "Акварель",
+    "Width": 22,
+    "Height": 22,
+    "Condition": 5,
+    "MaxLightLux": 50
+  },
+  {
+    "$type": "sculpture",
+    "Id": 5,
+    "Name": "Давид",
+    "Author": "Мікеланджело",
+    "Style": "Відродження",
+    "Year": 1504,
+    "Material": "Мармур",
+    "Height": 5.17,
+    "Weight": 5500,
+    "Condition": 8
+  },
+  {
+    "$type": "artifact",
+    "Id": 6,
+    "Name": "Амфора",
+    "Era": "Античність",
+    "Year": -500,
+    "ExcavationDate": "2020-05-15T00:00:00",
+    "Civilization": "Давня Греція",
+    "Material": "Кераміка",
+    "DiscoveryLocation": "Афіни",
+    "Condition": 6
+  },
+  {
+    "$type": "artifact",
+    "Id": 7,
+    "Name": "Золота пектораль",
+    "Era": "Скіфська доба",
+    "Year": -400,
+    "ExcavationDate": "1971-06-21T00:00:00",
+    "Civilization": "Скіфи",
+    "Material": "Золото",
+    "DiscoveryLocation": "Товста Могила",
+    "Condition": 8
+  }
+]
